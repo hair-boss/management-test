@@ -3,13 +3,13 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <title>HAIR BOSS 記帳系統</title>
-  <meta name="description" content="HAIR BOSS 髮型工作室｜全店營業額、設計師業績填報、BOSS 薪資與利潤管理系統" />
+  <title>HAIR BOSS 記帳系統 TEST</title>
+  <meta name="description" content="HAIR BOSS 記帳系統 TEST｜全店營業額、設計師業績填報、BOSS 薪資與利潤管理系統" />
 
   <!-- LINE / Messenger / 社群分享縮圖 -->
   <meta property="og:type" content="website" />
-  <meta property="og:title" content="HAIR BOSS 記帳系統" />
-  <meta property="og:description" content="HAIR BOSS 髮型工作室｜全店營業額、設計師業績填報與通訊錄" />
+  <meta property="og:title" content="HAIR BOSS 記帳系統 TEST" />
+  <meta property="og:description" content="HAIR BOSS TEST 髮型工作室｜全店營業額、設計師業績填報與通訊錄" />
   <meta property="og:image" content="./og-cover.png" />
   <meta property="og:image:width" content="1200" />
   <meta property="og:image:height" content="630" />
@@ -17,8 +17,8 @@
   <!-- iPhone / Android 桌面 App（PWA）圖示與全螢幕設定 -->
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="mobile-web-app-capable" content="yes" />
-  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <meta name="apple-mobile-web-app-title" content="HAIR BOSS" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="HAIR BOSS TEST" />
   <meta name="theme-color" content="#0c1511" />
   <link rel="manifest" href="./manifest.json" />
   <link rel="icon" type="image/png" href="./app-icon.png" />
@@ -27,116 +27,54 @@
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; }
     html, body {
-      width: 100%;
-      height: 100%;
-      overflow: hidden;
-      background: #0c1511;
-      color: #f6f4ee;
+      width: 100%; height: 100%; overflow: hidden;
+      background: #0c1511; color: #111315;
       font-family: "PingFang TC", "Microsoft JhengHei", -apple-system, BlinkMacSystemFont, sans-serif;
     }
     .app-shell {
-      position: fixed;
-      inset: 0;
+      position: fixed; inset: 0;
       padding-top: env(safe-area-inset-top);
       padding-bottom: env(safe-area-inset-bottom);
       background: #0c1511;
-      display: flex;
-      flex-direction: column;
+      display: flex; flex-direction: column;
     }
     #app-frame {
-      width: 100%;
-      flex: 1 1 auto;
-      border: 0;
-      background: #0c1511;
-      display: block;
+      width: 100%; flex: 1 1 auto; border: 0; background: #0c1511; display: block;
     }
     .splash {
-      position: fixed;
-      inset: 0;
-      background: #0c1511;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      gap: 14px;
-      z-index: 10;
-      transition: opacity 0.28s ease;
+      position: fixed; inset: 0; background: #ffffff;
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      gap: 14px; z-index: 10; transition: opacity 0.28s ease;
     }
-    .splash.hide {
-      opacity: 0;
-      pointer-events: none;
-    }
-    .splash img {
-      width: 84px;
-      height: 84px;
-      border-radius: 18px;
-      box-shadow: 0 8px 28px rgba(0, 0, 0, 0.45);
-    }
-    .splash-title {
-      font-size: 16px;
-      font-weight: 700;
-      letter-spacing: 0.14em;
-      color: #e0b354;
-    }
-    .splash-sub {
-      font-size: 12px;
-      color: #a6bab0;
-    }
-    .setup-box {
-      max-width: 360px;
-      text-align: center;
-      padding: 24px;
-      line-height: 1.7;
-      font-size: 13px;
-      color: #a6bab0;
-    }
-    .setup-box code {
-      background: #1b2c24;
-      color: #e0b354;
-      padding: 2px 6px;
-      border-radius: 4px;
-    }
+    .splash.hide { opacity: 0; pointer-events: none; }
+    .splash img { width: 84px; height: 84px; border-radius: 18px; box-shadow: 0 8px 28px rgba(0,0,0,0.22); }
+    .splash-title { font-size: 16px; font-weight: 700; letter-spacing: 0.14em; color: #b43232; }
+    .splash-sub { font-size: 12px; color: #555c66; }
   </style>
 </head>
 <body>
   <div class="splash" id="splash">
-    <img src="./app-icon.png" alt="HAIR BOSS" />
-    <div class="splash-title">HAIR BOSS</div>
-    <div class="splash-sub" id="splash-sub">正在開啟記帳系統...</div>
+    <img src="./app-icon.png" alt="HAIR BOSS TEST" />
+    <div class="splash-title">HAIR BOSS TEST</div>
+    <div class="splash-sub">正在開啟記帳系統...</div>
   </div>
 
   <div class="app-shell">
     <iframe
       id="app-frame"
-      title="HAIR BOSS 記帳系統"
+      title="HAIR BOSS 記帳系統 TEST"
       allow="clipboard-read; clipboard-write"
       allowfullscreen
     ></iframe>
   </div>
 
   <script>
-    // ★ 請將下方引號內的網址換成你的 Google Apps Script 部署網址 (/exec 結尾)
     var GAS_URL = "https://script.google.com/macros/s/AKfycbysjm7v-qRaCRIEBXjt_vqPa3CYgTUIW0BCjvB-IEBllsjImx8ktkDytSwDswF4TxrTmA/exec";
-
     (function () {
       var frame = document.getElementById("app-frame");
       var splash = document.getElementById("splash");
-      var sub = document.getElementById("splash-sub");
-
-      if (!GAS_URL || GAS_URL.indexOf("https://script.google.com/") !== 0) {
-        sub.innerHTML = '<div class="setup-box">尚未填入 Google Apps Script 網址。<br>請編輯 <code>index.html</code> 將 <code>GAS_URL</code> 換成您的 <code>/exec</code> 部署網址。</div>';
-        return;
-      }
-
-      frame.addEventListener("load", function () {
-        splash.classList.add("hide");
-      });
-
-      // 最長 4 秒自動淡出過場畫面，避免慢網速卡在啟動畫面
-      setTimeout(function () {
-        splash.classList.add("hide");
-      }, 4000);
-
+      frame.addEventListener("load", function () { splash.classList.add("hide"); });
+      setTimeout(function () { splash.classList.add("hide"); }, 4000);
       frame.src = GAS_URL;
     })();
   </script>
