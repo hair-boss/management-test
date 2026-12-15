@@ -72,8 +72,18 @@
     (function () {
       var frame = document.getElementById("app-frame");
       var splash = document.getElementById("splash");
-      frame.addEventListener("load", function () { splash.classList.add("hide"); });
-      setTimeout(function () { splash.classList.add("hide"); }, 4000);
+      var hidden = false;
+      function hideSplash() {
+        if (hidden) return;
+        hidden = true;
+        splash.classList.add("hide");
+      }
+      window.addEventListener("message", function (e) {
+        if (e && e.data && e.data.type === "HAIR_BOSS_APP_READY") {
+          hideSplash();
+        }
+      });
+      setTimeout(hideSplash, 10000);
       frame.src = GAS_URL;
     })();
   </script>
