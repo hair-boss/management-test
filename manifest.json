@@ -1,0 +1,25 @@
+{
+  "name": "HAIR BOSS 記帳系統",
+  "short_name": "HAIR BOSS",
+  "description": "HAIR BOSS 髮型工作室｜全店營業額、設計師業績填報與管理系統",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#0c1511",
+  "theme_color": "#0c1511",
+  "icons": [
+    {
+      "src": "./app-icon.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "./app-icon.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}
