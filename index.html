@@ -6,7 +6,6 @@
   <title>HAIR BOSS 記帳系統 TEST</title>
   <meta name="description" content="HAIR BOSS 記帳系統 TEST｜全店營業額、設計師業績填報、BOSS 薪資與利潤管理系統" />
 
-  <!-- LINE / Messenger / 社群分享縮圖 -->
   <meta property="og:type" content="website" />
   <meta property="og:title" content="HAIR BOSS 記帳系統 TEST" />
   <meta property="og:description" content="HAIR BOSS TEST 髮型工作室｜全店營業額、設計師業績填報與通訊錄" />
@@ -14,12 +13,11 @@
   <meta property="og:image:width" content="1200" />
   <meta property="og:image:height" content="630" />
 
-  <!-- iPhone / Android 桌面 App（PWA）圖示與全螢幕設定 -->
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <meta name="apple-mobile-web-app-title" content="HAIR BOSS TEST" />
-  <meta name="theme-color" content="#0c1511" />
+  <meta name="theme-color" content="#ffffff" />
   <link rel="manifest" href="./manifest.json" />
   <link rel="icon" type="image/png" href="./app-icon.png" />
   <link rel="apple-touch-icon" sizes="180x180" href="./app-icon.png" />
@@ -28,28 +26,28 @@
     * { box-sizing: border-box; margin: 0; padding: 0; }
     html, body {
       width: 100%; height: 100%; overflow: hidden;
-      background: #0c1511; color: #111315;
+      background: #f4f5f7; color: #181a1f;
       font-family: "PingFang TC", "Microsoft JhengHei", -apple-system, BlinkMacSystemFont, sans-serif;
     }
     .app-shell {
       position: fixed; inset: 0;
       padding-top: env(safe-area-inset-top);
       padding-bottom: env(safe-area-inset-bottom);
-      background: #0c1511;
+      background: #f4f5f7;
       display: flex; flex-direction: column;
     }
     #app-frame {
-      width: 100%; flex: 1 1 auto; border: 0; background: #0c1511; display: block;
+      width: 100%; flex: 1 1 auto; border: 0; background: #f4f5f7; display: block;
     }
     .splash {
-      position: fixed; inset: 0; background: #ffffff;
+      position: fixed; inset: 0; background: #f4f5f7;
       display: flex; flex-direction: column; align-items: center; justify-content: center;
       gap: 14px; z-index: 10; transition: opacity 0.28s ease;
     }
     .splash.hide { opacity: 0; pointer-events: none; }
-    .splash img { width: 84px; height: 84px; border-radius: 18px; box-shadow: 0 8px 28px rgba(0,0,0,0.22); }
-    .splash-title { font-size: 16px; font-weight: 700; letter-spacing: 0.14em; color: #b43232; }
-    .splash-sub { font-size: 12px; color: #555c66; }
+    .splash img { width: 84px; height: 84px; border-radius: 18px; box-shadow: 0 8px 28px rgba(0,0,0,0.16); }
+    .splash-title { font-size: 16px; font-weight: 700; letter-spacing: 0.14em; color: #181a1f; }
+    .splash-sub { font-size: 12px; color: #525866; }
   </style>
 </head>
 <body>
