@@ -2,7 +2,7 @@
 <html lang="zh-Hant">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, minimum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <title>HAIR BOSS 管理系統 TEST</title>
   <meta name="description" content="HAIR BOSS 管理系統 TEST｜全店營業額、設計師業績填報、BOSS 薪資與利潤管理系統" />
 
@@ -29,6 +29,10 @@
       width: 100%; height: 100%; overflow: hidden;
       background: #f4f5f7; color: #181a1f;
       font-family: "PingFang TC", "Microsoft JhengHei", -apple-system, BlinkMacSystemFont, sans-serif;
+      touch-action: pan-x pan-y;
+      overscroll-behavior: none;
+      -webkit-text-size-adjust: 100%;
+      text-size-adjust: 100%;
     }
     .app-shell {
       position: fixed; inset: 0;
@@ -78,6 +82,32 @@
         hidden = true;
         splash.classList.add("hide");
       }
+      function preventPinch(e) {
+        if (e && e.cancelable) e.preventDefault();
+      }
+      ["gesturestart", "gesturechange", "gestureend"].forEach(function (evt) {
+        document.addEventListener(evt, preventPinch, { passive: false });
+      });
+      ["touchstart", "touchmove"].forEach(function (evt) {
+        document.addEventListener(evt, function (e) {
+          if ((e.touches && e.touches.length > 1) || (typeof e.scale === "number" && e.scale !== 1)) {
+            if (e.cancelable) e.preventDefault();
+          }
+        }, { passive: false });
+      });
+      function notifyResume() {
+        try {
+          if (frame && frame.contentWindow) {
+            frame.contentWindow.postMessage({ type: "HAIR_BOSS_PORTAL_RESUME" }, "*");
+          }
+        } catch (err) {}
+      }
+      document.addEventListener("visibilitychange", function () {
+        if (document.visibilityState === "visible") notifyResume();
+      });
+      window.addEventListener("pageshow", function (e) {
+        if (e && e.persisted) notifyResume();
+      });
       window.addEventListener("message", function (e) {
         if (e && e.data && e.data.type === "HAIR_BOSS_APP_READY") {
           hideSplash();
