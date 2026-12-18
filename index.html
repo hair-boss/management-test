@@ -24,28 +24,36 @@
   <link rel="apple-touch-icon" sizes="180x180" href="./app-icon.png?v=20261216" />
 
   <style>
+    :root { --shell-bg: #f4f5f7; }
     * { box-sizing: border-box; margin: 0; padding: 0; }
     html, body {
-      width: 100%; height: 100%; overflow: hidden;
-      background: #f4f5f7; color: #181a1f;
+      width: 100%; height: 100%;
+      background: var(--shell-bg); color: #181a1f;
       font-family: "PingFang TC", "Microsoft JhengHei", -apple-system, BlinkMacSystemFont, sans-serif;
       touch-action: pan-x pan-y;
       overscroll-behavior: none;
       -webkit-text-size-adjust: 100%;
       text-size-adjust: 100%;
     }
+    .app-top-guard {
+      position: fixed; top: 0; left: 0; right: 0;
+      height: env(safe-area-inset-top, 0px);
+      background: var(--shell-bg);
+      pointer-events: none;
+      z-index: 5;
+    }
     .app-shell {
-      position: fixed; inset: 0;
+      position: fixed; inset: 0; overflow: hidden;
       padding-top: env(safe-area-inset-top);
       padding-bottom: env(safe-area-inset-bottom);
-      background: #f4f5f7;
+      background: var(--shell-bg);
       display: flex; flex-direction: column;
     }
     #app-frame {
-      width: 100%; flex: 1 1 auto; border: 0; background: #f4f5f7; display: block;
+      width: 100%; flex: 1 1 auto; border: 0; background: var(--shell-bg); display: block;
     }
     .splash {
-      position: fixed; inset: 0; background: #f4f5f7;
+      position: fixed; inset: 0; background: var(--shell-bg);
       display: flex; flex-direction: column; align-items: center; justify-content: center;
       gap: 14px; z-index: 10; transition: opacity 0.28s ease;
     }
@@ -62,6 +70,7 @@
     <div class="splash-sub">正在開啟管理系統...</div>
   </div>
 
+  <div class="app-top-guard" aria-hidden="true"></div>
   <div class="app-shell">
     <iframe
       id="app-frame"
@@ -81,6 +90,7 @@
         if (hidden) return;
         hidden = true;
         splash.classList.add("hide");
+        setTimeout(function () { splash.style.display = "none"; }, 320);
       }
       function preventPinch(e) {
         if (e && e.cancelable) e.preventDefault();
@@ -111,6 +121,13 @@
       window.addEventListener("message", function (e) {
         if (e && e.data && e.data.type === "HAIR_BOSS_APP_READY") {
           hideSplash();
+        } else if (e && e.data && e.data.type === "HAIR_BOSS_THEME_SYNC") {
+          var bg = e.data.bgColor;
+          if (typeof bg === "string" && /^#[0-9a-fA-F]{6}$/.test(bg)) {
+            document.documentElement.style.setProperty("--shell-bg", bg);
+            var metaTheme = document.querySelector('meta[name="theme-color"]');
+            if (metaTheme) metaTheme.setAttribute("content", bg);
+          }
         }
       });
       setTimeout(hideSplash, 10000);
