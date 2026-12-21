@@ -128,6 +128,9 @@
             var metaTheme = document.querySelector('meta[name="theme-color"]');
             if (metaTheme) metaTheme.setAttribute("content", bg);
           }
+        } else if (e && e.data && e.data.type === "HAIR_BOSS_CLOSE_APP") {
+          try { window.close(); } catch (err) {}
+          try { window.open("", "_self"); window.close(); } catch (err) {}
         }
       });
       setTimeout(hideSplash, 10000);
