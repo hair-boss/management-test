@@ -86,13 +86,6 @@
       var frame = document.getElementById("app-frame");
       var splash = document.getElementById("splash");
       var hidden = false;
-      var unloadGuardActive = false;
-      var unloadGuardReason = "";
-      window.addEventListener("beforeunload", function (e) {
-        if (!unloadGuardActive) return;
-        e.preventDefault();
-        e.returnValue = unloadGuardReason || "系統尚有未備份或未結帳項目，確定要直接離開嗎？";
-      });
       function hideSplash() {
         if (hidden) return;
         hidden = true;
@@ -135,13 +128,6 @@
             var metaTheme = document.querySelector('meta[name="theme-color"]');
             if (metaTheme) metaTheme.setAttribute("content", bg);
           }
-        } else if (e && e.data && e.data.type === "HAIR_BOSS_UNLOAD_GUARD") {
-          unloadGuardActive = Boolean(e.data.active);
-          unloadGuardReason = typeof e.data.reason === "string" ? e.data.reason : "";
-        } else if (e && e.data && e.data.type === "HAIR_BOSS_CLOSE_APP") {
-          unloadGuardActive = false;
-          try { window.close(); } catch (err) {}
-          try { window.open("", "_self"); window.close(); } catch (err) {}
         }
       });
       setTimeout(hideSplash, 10000);
