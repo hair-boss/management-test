@@ -118,10 +118,11 @@
       window.addEventListener("pageshow", function (e) {
         if (e && e.persisted) notifyResume();
       });
-      var portalMic = { recorder: null, stream: null, timer: null, sec: 0 };
+      var portalMic = { recorder: null, stream: null, timer: null, sec: 0, replyWin: null };
       function postToApp(msg) {
         try {
-          if (frame && frame.contentWindow) frame.contentWindow.postMessage(msg, "*");
+          var targetWin = portalMic.replyWin || (frame && frame.contentWindow);
+          if (targetWin) targetWin.postMessage(msg, "*");
         } catch (err) {}
       }
       function stopPortalMic() {
@@ -194,8 +195,11 @@
             if (metaTheme) metaTheme.setAttribute("content", bg);
           }
         } else if (e.data.type === "HAIR_BOSS_MIC_START") {
+          if (e.source) portalMic.replyWin = e.source;
+          postToApp({ type: "HAIR_BOSS_MIC_ACK" });
           startPortalMic();
         } else if (e.data.type === "HAIR_BOSS_MIC_STOP") {
+          if (e.source) portalMic.replyWin = e.source;
           stopPortalMic();
         }
       });
