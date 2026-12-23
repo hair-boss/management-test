@@ -118,16 +118,85 @@
       window.addEventListener("pageshow", function (e) {
         if (e && e.persisted) notifyResume();
       });
+      var portalMic = { recorder: null, stream: null, timer: null, sec: 0 };
+      function postToApp(msg) {
+        try {
+          if (frame && frame.contentWindow) frame.contentWindow.postMessage(msg, "*");
+        } catch (err) {}
+      }
+      function stopPortalMic() {
+        if (portalMic.timer) { clearInterval(portalMic.timer); portalMic.timer = null; }
+        if (portalMic.recorder && portalMic.recorder.state !== "inactive") {
+          try { portalMic.recorder.stop(); } catch (err) {}
+        }
+        if (portalMic.stream) {
+          try { portalMic.stream.getTracks().forEach(function (t) { t.stop(); }); } catch (err) {}
+          portalMic.stream = null;
+        }
+      }
+      function startPortalMic() {
+        if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia || typeof MediaRecorder === "undefined") {
+          postToApp({ type: "HAIR_BOSS_MIC_ERROR", code: "UNSUPPORTED", message: "此瀏覽器不支援網頁錄音" });
+          return;
+        }
+        stopPortalMic();
+        navigator.mediaDevices.getUserMedia({ audio: true }).then(function (stream) {
+          portalMic.stream = stream;
+          var cands = ["audio/webm;codecs=opus", "audio/webm", "audio/mp4", "audio/ogg"];
+          var chosen = "";
+          for (var i = 0; i < cands.length; i++) {
+            if (typeof MediaRecorder.isTypeSupported === "function" && MediaRecorder.isTypeSupported(cands[i])) {
+              chosen = cands[i];
+              break;
+            }
+          }
+          var rec = chosen ? new MediaRecorder(stream, { mimeType: chosen }) : new MediaRecorder(stream);
+          var chunks = [];
+          portalMic.recorder = rec;
+          portalMic.sec = 0;
+          rec.ondataavailable = function (ev) {
+            if (ev.data && ev.data.size > 0) chunks.push(ev.data);
+          };
+          rec.onstop = function () {
+            var mime = (chosen || rec.mimeType || "audio/webm").split(";")[0];
+            var blob = new Blob(chunks, { type: mime });
+            if (blob.size > 0) {
+              var reader = new FileReader();
+              reader.onload = function () {
+                postToApp({ type: "HAIR_BOSS_MIC_DONE", dataUrl: String(reader.result || ""), durationSec: Math.max(1, portalMic.sec) });
+              };
+              reader.readAsDataURL(blob);
+            } else {
+              postToApp({ type: "HAIR_BOSS_MIC_DONE", dataUrl: "", durationSec: 0 });
+            }
+          };
+          rec.start();
+          postToApp({ type: "HAIR_BOSS_MIC_STARTED" });
+          portalMic.timer = setInterval(function () {
+            portalMic.sec += 1;
+            postToApp({ type: "HAIR_BOSS_MIC_TICK", sec: portalMic.sec });
+            if (portalMic.sec >= 45) stopPortalMic();
+          }, 1000);
+        }).catch(function (err) {
+          var name = (err && err.name) ? String(err.name) : "NotAllowedError";
+          postToApp({ type: "HAIR_BOSS_MIC_ERROR", code: name, message: (err && err.message) ? String(err.message) : "" });
+        });
+      }
       window.addEventListener("message", function (e) {
-        if (e && e.data && e.data.type === "HAIR_BOSS_APP_READY") {
+        if (!e || !e.data || !e.data.type) return;
+        if (e.data.type === "HAIR_BOSS_APP_READY") {
           hideSplash();
-        } else if (e && e.data && e.data.type === "HAIR_BOSS_THEME_SYNC") {
+        } else if (e.data.type === "HAIR_BOSS_THEME_SYNC") {
           var bg = e.data.bgColor;
           if (typeof bg === "string" && /^#[0-9a-fA-F]{6}$/.test(bg)) {
             document.documentElement.style.setProperty("--shell-bg", bg);
             var metaTheme = document.querySelector('meta[name="theme-color"]');
             if (metaTheme) metaTheme.setAttribute("content", bg);
           }
+        } else if (e.data.type === "HAIR_BOSS_MIC_START") {
+          startPortalMic();
+        } else if (e.data.type === "HAIR_BOSS_MIC_STOP") {
+          stopPortalMic();
         }
       });
       setTimeout(hideSplash, 10000);
