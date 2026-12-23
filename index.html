@@ -151,7 +151,12 @@
               break;
             }
           }
-          var rec = chosen ? new MediaRecorder(stream, { mimeType: chosen }) : new MediaRecorder(stream);
+          var rec;
+          try {
+            rec = chosen ? new MediaRecorder(stream, { mimeType: chosen, audioBitsPerSecond: 24000 }) : new MediaRecorder(stream, { audioBitsPerSecond: 24000 });
+          } catch (e) {
+            rec = chosen ? new MediaRecorder(stream, { mimeType: chosen }) : new MediaRecorder(stream);
+          }
           var chunks = [];
           portalMic.recorder = rec;
           portalMic.sec = 0;
