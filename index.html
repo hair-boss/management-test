@@ -141,7 +141,8 @@
           return;
         }
         stopPortalMic();
-        navigator.mediaDevices.getUserMedia({ audio: true }).then(function (stream) {
+        var audioOpts = { echoCancellation: true, noiseSuppression: true, autoGainControl: true };
+        navigator.mediaDevices.getUserMedia({ audio: audioOpts }).catch(function () { return navigator.mediaDevices.getUserMedia({ audio: true }); }).then(function (stream) {
           portalMic.stream = stream;
           var cands = ["audio/webm;codecs=opus", "audio/webm", "audio/mp4", "audio/ogg"];
           var chosen = "";
@@ -153,7 +154,7 @@
           }
           var rec;
           try {
-            rec = chosen ? new MediaRecorder(stream, { mimeType: chosen, audioBitsPerSecond: 24000 }) : new MediaRecorder(stream, { audioBitsPerSecond: 24000 });
+            rec = chosen ? new MediaRecorder(stream, { mimeType: chosen, audioBitsPerSecond: 64000 }) : new MediaRecorder(stream, { audioBitsPerSecond: 64000 });
           } catch (e) {
             rec = chosen ? new MediaRecorder(stream, { mimeType: chosen }) : new MediaRecorder(stream);
           }
