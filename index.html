@@ -189,6 +189,22 @@
           postToApp({ type: "HAIR_BOSS_MIC_ERROR", code: name, message: (err && err.message) ? String(err.message) : "" });
         });
       }
+      var PORTAL_TOKEN_KEY = "hair_boss_portal_device_token_test_v1";
+      function isTrustedGasOrigin(originStr) {
+        if (!originStr || originStr === "null") return false;
+        try {
+          var u = new URL(originStr);
+          var h = u.hostname.toLowerCase();
+          return (
+            h === "script.google.com" ||
+            h.endsWith(".googleusercontent.com") ||
+            h === "localhost" ||
+            h === "127.0.0.1"
+          );
+        } catch (err) {
+          return false;
+        }
+      }
       window.addEventListener("message", function (e) {
         if (!e || !e.data || !e.data.type) return;
         if (e.data.type === "HAIR_BOSS_APP_READY") {
@@ -200,6 +216,27 @@
             var metaTheme = document.querySelector('meta[name="theme-color"]');
             if (metaTheme) metaTheme.setAttribute("content", bg);
           }
+        } else if (e.data.type === "HAIR_BOSS_PORTAL_TOKEN_GET") {
+          if (!isTrustedGasOrigin(e.origin)) return;
+          var savedTok = "";
+          try {
+            var rawTok = String(localStorage.getItem(PORTAL_TOKEN_KEY) || "").trim();
+            if (rawTok && rawTok.indexOf("dev_") === 0) savedTok = rawTok;
+          } catch (err) {}
+          try {
+            if (e.source && typeof e.source.postMessage === "function") {
+              e.source.postMessage({ type: "HAIR_BOSS_PORTAL_TOKEN_DATA", token: savedTok }, e.origin);
+            }
+          } catch (err) {}
+        } else if (e.data.type === "HAIR_BOSS_PORTAL_TOKEN_SET") {
+          if (!isTrustedGasOrigin(e.origin)) return;
+          var nextTok = String(e.data.token || "").trim();
+          if (nextTok && nextTok.indexOf("dev_") === 0) {
+            try { localStorage.setItem(PORTAL_TOKEN_KEY, nextTok); } catch (err) {}
+          }
+        } else if (e.data.type === "HAIR_BOSS_PORTAL_TOKEN_CLEAR") {
+          if (!isTrustedGasOrigin(e.origin)) return;
+          try { localStorage.removeItem(PORTAL_TOKEN_KEY); } catch (err) {}
         } else if (e.data.type === "HAIR_BOSS_MIC_START") {
           if (e.source) portalMic.replyWin = e.source;
           postToApp({ type: "HAIR_BOSS_MIC_ACK" });
