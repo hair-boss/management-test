@@ -22,6 +22,9 @@
   <link rel="icon" type="image/png" sizes="512x512" href="./app-icon.png?v=20261216" />
   <link rel="shortcut icon" type="image/png" href="./app-icon.png?v=20261216" />
   <link rel="apple-touch-icon" sizes="180x180" href="./app-icon.png?v=20261216" />
+  <link rel="dns-prefetch" href="https://script.google.com" />
+  <link rel="preconnect" href="https://script.google.com" crossorigin />
+  <link rel="preconnect" href="https://script.googleusercontent.com" crossorigin />
 
   <style>
     :root { --shell-bg: #f4f5f7; }
@@ -53,7 +56,7 @@
       width: 100%; flex: 1 1 auto; border: 0; background: var(--shell-bg); display: block;
     }
     .splash {
-      position: fixed; inset: 0; background: var(--shell-bg);
+      position: fixed; inset: 0; background: #f4f5f7;
       display: flex; flex-direction: column; align-items: center; justify-content: center;
       gap: 14px; z-index: 10; transition: opacity 0.28s ease;
     }
@@ -190,6 +193,7 @@
         });
       }
       var PORTAL_TOKEN_KEY = "hair_boss_portal_device_token_test_v1";
+      var PORTAL_CACHE_KEY = "hair_boss_portal_cache_test_v1";
       function isTrustedGasOrigin(originStr) {
         if (!originStr || originStr === "null") return false;
         try {
@@ -219,13 +223,17 @@
         } else if (e.data.type === "HAIR_BOSS_PORTAL_TOKEN_GET") {
           if (!isTrustedGasOrigin(e.origin)) return;
           var savedTok = "";
+          var savedCache = "";
           try {
             var rawTok = String(localStorage.getItem(PORTAL_TOKEN_KEY) || "").trim();
-            if (rawTok && rawTok.indexOf("dev_") === 0) savedTok = rawTok;
+            if (rawTok && rawTok.indexOf("dev_") === 0) {
+              savedTok = rawTok;
+              savedCache = String(localStorage.getItem(PORTAL_CACHE_KEY) || "");
+            }
           } catch (err) {}
           try {
             if (e.source && typeof e.source.postMessage === "function") {
-              e.source.postMessage({ type: "HAIR_BOSS_PORTAL_TOKEN_DATA", token: savedTok }, e.origin);
+              e.source.postMessage({ type: "HAIR_BOSS_PORTAL_TOKEN_DATA", token: savedTok, cacheRaw: savedCache }, e.origin);
             }
           } catch (err) {}
         } else if (e.data.type === "HAIR_BOSS_PORTAL_TOKEN_SET") {
@@ -234,9 +242,19 @@
           if (nextTok && nextTok.indexOf("dev_") === 0) {
             try { localStorage.setItem(PORTAL_TOKEN_KEY, nextTok); } catch (err) {}
           }
+        } else if (e.data.type === "HAIR_BOSS_PORTAL_CACHE_SET") {
+          if (!isTrustedGasOrigin(e.origin)) return;
+          try {
+            var curTok = String(localStorage.getItem(PORTAL_TOKEN_KEY) || "").trim();
+            var rawCache = e.data.cacheRaw;
+            if (curTok && curTok.indexOf("dev_") === 0 && typeof rawCache === "string" && rawCache.length > 0 && rawCache.length <= 1500000) {
+              localStorage.setItem(PORTAL_CACHE_KEY, rawCache);
+            }
+          } catch (err) {}
         } else if (e.data.type === "HAIR_BOSS_PORTAL_TOKEN_CLEAR") {
           if (!isTrustedGasOrigin(e.origin)) return;
           try { localStorage.removeItem(PORTAL_TOKEN_KEY); } catch (err) {}
+          try { localStorage.removeItem(PORTAL_CACHE_KEY); } catch (err) {}
         } else if (e.data.type === "HAIR_BOSS_MIC_START") {
           if (e.source) portalMic.replyWin = e.source;
           postToApp({ type: "HAIR_BOSS_MIC_ACK" });
