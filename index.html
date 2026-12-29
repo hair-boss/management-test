@@ -18,10 +18,11 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <meta name="apple-mobile-web-app-title" content="HAIR BOSS TEST" />
   <meta name="theme-color" content="#ffffff" />
-  <link rel="manifest" href="./manifest.json?v=20261216" />
-  <link rel="icon" type="image/png" sizes="512x512" href="./app-icon.png?v=20261216" />
-  <link rel="shortcut icon" type="image/png" href="./app-icon.png?v=20261216" />
-  <link rel="apple-touch-icon" sizes="180x180" href="./app-icon.png?v=20261216" />
+  <link rel="manifest" href="./manifest.json?v=20261229" />
+  <link rel="icon" type="image/png" sizes="192x192" href="./app-icon-192.png?v=20261229" />
+  <link rel="icon" type="image/png" sizes="512x512" href="./app-icon.png?v=20261229" />
+  <link rel="shortcut icon" type="image/png" href="./app-icon-192.png?v=20261229" />
+  <link rel="apple-touch-icon" sizes="180x180" href="./app-icon.png?v=20261229" />
   <link rel="dns-prefetch" href="https://script.google.com" />
   <link rel="preconnect" href="https://script.google.com" crossorigin />
   <link rel="preconnect" href="https://script.googleusercontent.com" crossorigin />
@@ -54,6 +55,7 @@
     }
     #app-frame {
       width: 100%; flex: 1 1 auto; border: 0; background: var(--shell-bg); display: block;
+      min-height: 0;
     }
     .splash {
       position: fixed; inset: 0; background: #f4f5f7;
@@ -64,17 +66,226 @@
     .splash img { width: 84px; height: 84px; border-radius: 18px; box-shadow: 0 8px 28px rgba(0,0,0,0.16); }
     .splash-title { font-size: 16px; font-weight: 700; letter-spacing: 0.14em; color: #181a1f; }
     .splash-sub { font-size: 12px; color: #525866; }
+
+    /* Slim non-blocking web top bar */
+    .install-bar {
+      flex: 0 0 auto;
+      display: none;
+      align-items: center;
+      gap: 8px;
+      min-height: 44px;
+      padding: 6px 10px;
+      background: #ffffff;
+      border-bottom: 1px solid #dde1e8;
+      color: #181a1f;
+      z-index: 15;
+    }
+    .install-bar.show { display: flex; }
+    .ib-icon {
+      width: 24px; height: 24px; border-radius: 6px; flex: 0 0 auto;
+      box-shadow: 0 1px 4px rgba(0,0,0,0.14);
+    }
+    .ib-text {
+      flex: 1 1 auto; min-width: 0;
+      font-size: 12.5px; font-weight: 600; color: #181a1f;
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    }
+    .ib-btn {
+      flex: 0 0 auto; white-space: nowrap;
+      border: 0; border-radius: 999px;
+      padding: 6px 12px;
+      font-size: 12px; font-weight: 700;
+      background: #181a1f; color: #ffffff;
+      cursor: pointer; line-height: 1.2;
+    }
+    .ib-close {
+      flex: 0 0 auto;
+      width: 28px; height: 28px;
+      border: 0; border-radius: 999px;
+      background: transparent; color: #525866;
+      font-size: 18px; line-height: 1;
+      display: inline-flex; align-items: center; justify-content: center;
+      cursor: pointer;
+    }
+    .ib-close:active { background: #f1f3f7; }
+
+    /* Full-screen one-click install guide overlay */
+    .install-guide {
+      position: fixed; inset: 0; z-index: 30;
+      background: #f4f5f7; color: #181a1f;
+      display: none;
+      flex-direction: column; align-items: center;
+      overflow-y: auto; -webkit-overflow-scrolling: touch;
+      padding: calc(18px + env(safe-area-inset-top, 0px)) 16px calc(24px + env(safe-area-inset-bottom, 0px));
+    }
+    .install-guide.show { display: flex; }
+    .ig-card {
+      margin: auto 0;
+      width: 100%; max-width: 430px;
+      background: #ffffff;
+      border: 1px solid #e2e5ec;
+      border-radius: 22px;
+      padding: 24px 18px 20px;
+      box-shadow: 0 14px 40px rgba(15,23,42,0.08);
+      display: flex; flex-direction: column; gap: 16px;
+    }
+    .ig-head {
+      display: flex; flex-direction: column; align-items: center; text-align: center; gap: 8px;
+    }
+    .ig-logo {
+      width: 68px; height: 68px; border-radius: 16px;
+      box-shadow: 0 8px 22px rgba(0,0,0,0.18);
+    }
+    .ig-env-badge {
+      display: inline-flex; align-items: center;
+      padding: 3px 10px; border-radius: 999px;
+      font-size: 11px; font-weight: 800; letter-spacing: 0.08em;
+      background: #181a1f; color: #ffffff;
+    }
+    .ig-title {
+      font-size: 20px; font-weight: 800; letter-spacing: 0.02em; color: #181a1f;
+      line-height: 1.3;
+    }
+    .ig-sub {
+      font-size: 13.5px; color: #525866; line-height: 1.5;
+    }
+    .ig-body {
+      display: flex; flex-direction: column; gap: 12px;
+    }
+    .ig-pill {
+      display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+      align-self: center;
+      padding: 5px 12px; border-radius: 999px;
+      font-size: 12.5px; font-weight: 700; line-height: 1.3;
+      text-align: center;
+    }
+    .ig-pill-ok {
+      background: #ecfdf3; color: #15803d; border: 1px solid #bbf7d0;
+    }
+    .ig-pill-warn {
+      background: #fffbeb; color: #b45309; border: 1px solid #fde68a;
+    }
+    .ig-btn-primary {
+      width: 100%; border: 0; border-radius: 14px;
+      padding: 14px 16px;
+      background: #181a1f; color: #ffffff;
+      font-size: 15.5px; font-weight: 800; line-height: 1.3;
+      cursor: pointer; text-align: center; text-decoration: none;
+      display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+      box-shadow: 0 6px 18px rgba(0,0,0,0.14);
+    }
+    .ig-btn-primary:active { transform: scale(0.985); }
+    .ig-btn-primary[disabled] { opacity: 0.65; cursor: wait; }
+    .ig-btn-secondary {
+      width: 100%; border: 1px solid #e2e5ec; border-radius: 12px;
+      padding: 11px 14px;
+      background: #f1f3f7; color: #181a1f;
+      font-size: 13.5px; font-weight: 700; line-height: 1.35;
+      cursor: pointer; text-align: center; text-decoration: none;
+      display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+    }
+    .ig-btn-secondary:active { opacity: 0.85; }
+    .ig-chips {
+      display: flex; flex-wrap: wrap; justify-content: center; gap: 6px;
+    }
+    .ig-chip {
+      font-size: 12px; font-weight: 600; color: #525866;
+      background: #f1f3f7; border: 1px solid #e2e5ec;
+      border-radius: 999px; padding: 4px 10px; white-space: nowrap;
+    }
+    .ig-steps {
+      display: flex; flex-direction: column; gap: 9px;
+      background: #f1f3f7;
+      border: 1px solid #e2e5ec;
+      border-radius: 14px; padding: 12px;
+    }
+    .ig-step {
+      display: flex; align-items: center; gap: 10px;
+      font-size: 13.5px; line-height: 1.5; color: #181a1f;
+    }
+    .ig-step-num {
+      flex: 0 0 auto; width: 24px; height: 24px; border-radius: 999px;
+      background: #181a1f; color: #ffffff;
+      font-size: 12px; font-weight: 800;
+      display: inline-flex; align-items: center; justify-content: center;
+    }
+    .ig-step-txt { flex: 1 1 auto; min-width: 0; }
+    .ig-ico {
+      display: inline-flex; align-items: center; justify-content: center;
+      width: 24px; height: 24px; border-radius: 6px;
+      background: #ffffff; border: 1px solid #e2e5ec;
+      vertical-align: middle; margin: 0 2px; color: #181a1f;
+    }
+    .ig-tip {
+      font-size: 12.5px; line-height: 1.55; color: #525866;
+      background: #f1f3f7;
+      border-radius: 12px; padding: 10px 12px;
+    }
+    .ig-note {
+      font-size: 12.5px; line-height: 1.5; color: #b45309;
+      text-align: center;
+    }
+    .ig-done-icon {
+      width: 58px; height: 58px; border-radius: 999px;
+      background: #ecfdf3; color: #15803d; border: 1px solid #bbf7d0;
+      font-size: 28px; font-weight: 800;
+      display: inline-flex; align-items: center; justify-content: center;
+      margin: 0 auto;
+    }
+    .ig-done-title {
+      font-size: 18px; font-weight: 800; text-align: center; color: #15803d;
+    }
+    .ig-done-desc {
+      font-size: 13.5px; line-height: 1.6; text-align: center; color: #525866;
+    }
+    .ig-bounce-hint {
+      margin-top: 10px;
+      display: flex; flex-direction: column; align-items: center; gap: 2px;
+      font-size: 12px; font-weight: 700; color: #181a1f;
+      animation: igBounce 1.3s ease-in-out infinite;
+    }
+    @keyframes igBounce {
+      0%, 100% { transform: translateY(0); opacity: 0.9; }
+      50% { transform: translateY(5px); opacity: 1; }
+    }
+    .ig-foot {
+      display: flex; flex-direction: column; gap: 8px;
+      padding-top: 12px;
+      border-top: 1px solid #e2e5ec;
+    }
+    .ig-skip-btn {
+      width: 100%; border: 0; background: transparent;
+      color: #525866; font-size: 13.5px; font-weight: 700;
+      padding: 9px 10px; border-radius: 10px; cursor: pointer;
+    }
+    .ig-skip-btn:active { background: #f1f3f7; }
+    .ig-toast {
+      font-size: 12px; font-weight: 700; text-align: center;
+      color: #15803d; min-height: 16px;
+    }
+    @media (max-width: 380px) {
+      .ig-card { padding: 20px 14px 16px; border-radius: 18px; }
+      .ig-title { font-size: 18px; }
+      .ig-btn-primary { font-size: 14.5px; padding: 13px 12px; }
+      .ib-text { font-size: 12px; }
+    }
   </style>
 </head>
 <body>
   <div class="splash" id="splash">
-    <img src="./app-icon.png?v=20261216" alt="HAIR BOSS TEST" />
+    <img src="./app-icon.png?v=20261229" alt="HAIR BOSS TEST" />
     <div class="splash-title">HAIR BOSS TEST</div>
     <div class="splash-sub">正在開啟管理系統...</div>
   </div>
 
   <div class="app-top-guard" aria-hidden="true"></div>
   <div class="app-shell">
+    <div class="install-bar" id="install-bar" role="region" aria-label="安裝 App 提示">
+      <img class="ib-icon" src="./app-icon-192.png?v=20261229" alt="" />
+      <span class="ib-text">安裝成 App 免開瀏覽器</span>
+      <button type="button" class="ib-btn" id="install-bar-btn">安裝教學</button>
+      <button type="button" class="ib-close" id="install-bar-close" aria-label="關閉安裝提示">&times;</button>
+    </div>
     <iframe
       id="app-frame"
       title="HAIR BOSS 管理系統 TEST"
@@ -83,8 +294,31 @@
     ></iframe>
   </div>
 
+  <div class="install-guide" id="install-guide" role="dialog" aria-modal="true" aria-labelledby="ig-heading">
+    <div class="ig-card">
+      <div class="ig-head">
+        <img class="ig-logo" src="./app-icon.png?v=20261229" alt="HAIR BOSS TEST" />
+        <div class="ig-env-badge">TEST 測試環境</div>
+        <h1 class="ig-title" id="ig-heading">將 HAIR BOSS TEST 安裝成 App</h1>
+        <p class="ig-sub">放上桌面像 App 一樣點開即用，免記網址、不跳瀏覽器工具列</p>
+      </div>
+      <div class="ig-body" id="install-guide-body"></div>
+      <div class="ig-foot">
+        <button type="button" class="ig-skip-btn" id="ig-skip-btn">暫不安裝，直接進入網頁版 &rarr;</button>
+        <button type="button" class="ig-btn-secondary" id="ig-share-btn">🔗 複製安裝引導連結（LINE 友善）</button>
+        <div class="ig-toast" id="ig-toast" role="status" aria-live="polite"></div>
+      </div>
+    </div>
+    <div id="ig-outside-hint"></div>
+  </div>
+
   <script>
     var GAS_URL = "https://script.google.com/macros/s/AKfycbysjm7v-qRaCRIEBXjt_vqPa3CYgTUIW0BCjvB-IEBllsjImx8ktkDytSwDswF4TxrTmA/exec";
+    var SHORT_TITLE = "HAIR BOSS TEST";
+    var PORTAL_TOKEN_KEY = "hair_boss_portal_device_token_test_v1";
+    var PORTAL_CACHE_KEY = "hair_boss_portal_cache_test_v1";
+    var PORTAL_INSTALL_DISMISS_KEY = "hair_boss_portal_install_dismiss_test_v1";
+    var PORTAL_INSTALL_SKIP_KEY = "hair_boss_portal_install_skip_test_v1";
     (function () {
       var frame = document.getElementById("app-frame");
       var splash = document.getElementById("splash");
@@ -192,8 +426,6 @@
           postToApp({ type: "HAIR_BOSS_MIC_ERROR", code: name, message: (err && err.message) ? String(err.message) : "" });
         });
       }
-      var PORTAL_TOKEN_KEY = "hair_boss_portal_device_token_test_v1";
-      var PORTAL_CACHE_KEY = "hair_boss_portal_cache_test_v1";
       function isTrustedGasOrigin(originStr) {
         if (!originStr || originStr === "null") return false;
         try {
@@ -264,6 +496,377 @@
           stopPortalMic();
         }
       });
+
+      /* ==================== PWA SERVICE WORKER ==================== */
+      if ("serviceWorker" in navigator) {
+        window.addEventListener("load", function () {
+          navigator.serviceWorker.register("./sw.js", { scope: "./" }).catch(function () {});
+        });
+      }
+
+      /* ==================== ONE-CLICK INSTALL GUIDE ==================== */
+      var installGuide = document.getElementById("install-guide");
+      var installGuideBody = document.getElementById("install-guide-body");
+      var installOutsideHint = document.getElementById("ig-outside-hint");
+      var installBar = document.getElementById("install-bar");
+      var installBarBtn = document.getElementById("install-bar-btn");
+      var installBarClose = document.getElementById("install-bar-close");
+      var igSkipBtn = document.getElementById("ig-skip-btn");
+      var igShareBtn = document.getElementById("ig-share-btn");
+      var igToast = document.getElementById("ig-toast");
+      var deferredPrompt = null;
+      var installCompleted = false;
+      var dismissedPromptHint = false;
+      var toastTimer = null;
+
+      var DISMISS_TTL_MS = 7 * 24 * 60 * 60 * 1000;
+      var SHARE_ICON_SVG = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="m7 8 5-5 5 5"/><path d="M5 13v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6"/></svg>';
+      var PLUS_BOX_SVG = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="4"/><path d="M12 8v8"/><path d="M8 12h8"/></svg>';
+
+      function isStandalone() {
+        try {
+          if (window.matchMedia) {
+            if (window.matchMedia("(display-mode: standalone)").matches) return true;
+            if (window.matchMedia("(display-mode: fullscreen)").matches) return true;
+            if (window.matchMedia("(display-mode: minimal-ui)").matches) return true;
+          }
+          if (window.navigator && window.navigator.standalone === true) return true;
+          if (document.referrer && document.referrer.indexOf("android-app://") === 0) return true;
+        } catch (err) {}
+        return false;
+      }
+
+      function hasSavedPortalToken() {
+        try {
+          var t = String(localStorage.getItem(PORTAL_TOKEN_KEY) || "").trim();
+          return t.indexOf("dev_") === 0;
+        } catch (err) {
+          return false;
+        }
+      }
+
+      function isSessionSkipped() {
+        try {
+          return sessionStorage.getItem(PORTAL_INSTALL_SKIP_KEY) === "1";
+        } catch (err) {
+          return false;
+        }
+      }
+
+      function isBarDismissedRecently() {
+        try {
+          var raw = Number(localStorage.getItem(PORTAL_INSTALL_DISMISS_KEY) || 0);
+          return raw > 0 && (Date.now() - raw) < DISMISS_TTL_MS;
+        } catch (err) {
+          return false;
+        }
+      }
+
+      function escapeHtml(s) {
+        return String(s || "").replace(/[&<>"']/g, function (ch) {
+          return ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[ch];
+        });
+      }
+
+      function showToast(msg) {
+        if (!igToast) return;
+        igToast.textContent = msg;
+        if (toastTimer) clearTimeout(toastTimer);
+        toastTimer = setTimeout(function () {
+          if (igToast) igToast.textContent = "";
+        }, 3200);
+      }
+
+      function copyText(text, okMsg) {
+        function fallback() {
+          try {
+            var ta = document.createElement("textarea");
+            ta.value = text;
+            ta.setAttribute("readonly", "");
+            ta.style.position = "fixed";
+            ta.style.top = "-9999px";
+            ta.style.opacity = "0";
+            document.body.appendChild(ta);
+            ta.focus();
+            ta.select();
+            document.execCommand("copy");
+            document.body.removeChild(ta);
+            showToast(okMsg);
+          } catch (err) {
+            showToast("請手動複製瀏覽器網址列連結");
+          }
+        }
+        if (navigator.clipboard && typeof navigator.clipboard.writeText === "function") {
+          navigator.clipboard.writeText(text).then(function () {
+            showToast(okMsg);
+          }).catch(fallback);
+        } else {
+          fallback();
+        }
+      }
+
+      function getCleanBaseUrl() {
+        return window.location.origin + window.location.pathname;
+      }
+
+      function getLineShareUrl() {
+        return getCleanBaseUrl() + "?install=1&openExternalBrowser=1";
+      }
+
+      var ua = (navigator.userAgent || "");
+      var isIPad = /iPad/i.test(ua) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+      var isIOS = /iPad|iPhone|iPod/i.test(ua) || isIPad;
+      var isAndroid = /Android/i.test(ua);
+      var isMacDesktop = !isIOS && /Macintosh|Mac OS X/i.test(ua);
+      var inAppName = "";
+      if (/Line\//i.test(ua)) inAppName = "LINE";
+      else if (/FBAN|FBAV|FB_IAB/i.test(ua)) inAppName = "Facebook";
+      else if (/Instagram/i.test(ua)) inAppName = "Instagram";
+      else if (/Barcelona/i.test(ua)) inAppName = "Threads";
+      else if (/MicroMessenger/i.test(ua)) inAppName = "WeChat";
+      var isIOSSafari = isIOS && !inAppName && /Safari/i.test(ua) && !/CriOS|FxiOS|EdgiOS|OPiOS|DuckDuckGo/i.test(ua);
+      var isMacSafari = isMacDesktop && !inAppName && /Safari/i.test(ua) && !/Chrome|Chromium|Edg|Firefox|OPR/i.test(ua);
+
+      function triggerInstallPrompt(btnEl) {
+        if (!deferredPrompt) {
+          openInstallGuide();
+          return;
+        }
+        var ev = deferredPrompt;
+        deferredPrompt = null;
+        if (btnEl) btnEl.disabled = true;
+        try {
+          ev.prompt();
+          ev.userChoice.then(function (choice) {
+            if (btnEl) btnEl.disabled = false;
+            if (choice && choice.outcome === "accepted") {
+              installCompleted = true;
+              dismissedPromptHint = false;
+              hideInstallBar();
+              openInstallGuide();
+            } else {
+              dismissedPromptHint = true;
+              renderInstallGuide();
+              updateInstallBar();
+            }
+          }).catch(function () {
+            if (btnEl) btnEl.disabled = false;
+            renderInstallGuide();
+            updateInstallBar();
+          });
+        } catch (err) {
+          if (btnEl) btnEl.disabled = false;
+          renderInstallGuide();
+          updateInstallBar();
+        }
+      }
+
+      function renderInstallGuide() {
+        if (!installGuideBody) return;
+        if (installOutsideHint) installOutsideHint.innerHTML = "";
+        var safeTitle = escapeHtml(SHORT_TITLE);
+        var html = "";
+
+        if (installCompleted) {
+          html =
+            '<div class="ig-done-icon" aria-hidden="true">✓</div>' +
+            '<div class="ig-done-title">' + safeTitle + ' 已安裝到桌面！</div>' +
+            '<p class="ig-done-desc">請關閉此瀏覽器分頁，直接點擊桌面上的「<strong>' + safeTitle + '</strong>」圖示開啟並完成裝置授權。</p>';
+        } else if (inAppName) {
+          var safeApp = escapeHtml(inAppName);
+          var chromeIntent = "intent://" + window.location.host + window.location.pathname + "?install=1#Intent;scheme=https;package=com.android.chrome;end";
+          html =
+            '<div class="ig-pill ig-pill-warn">偵測到您正使用 ' + safeApp + ' 內建瀏覽器</div>' +
+            '<p class="ig-sub" style="text-align:center;">內建瀏覽器無法安裝桌面 App，請改用外部瀏覽器開啟：</p>';
+          if (isAndroid) {
+            html +=
+              '<a class="ig-btn-primary" href="' + escapeHtml(chromeIntent) + '">🚀 用 Chrome 開啟並安裝</a>' +
+              '<button type="button" class="ig-btn-secondary" id="ig-copy-url-btn">📋 複製安裝網址</button>';
+          } else {
+            html +=
+              '<div class="ig-steps">' +
+                '<div class="ig-step"><span class="ig-step-num">1</span><span class="ig-step-txt">點擊右下角（或右上角）<strong>⋯</strong> 或分享圖示</span></div>' +
+                '<div class="ig-step"><span class="ig-step-num">2</span><span class="ig-step-txt">選擇「<strong>以預設瀏覽器開啟（Safari）</strong>」</span></div>' +
+              '</div>' +
+              '<button type="button" class="ig-btn-primary" id="ig-copy-url-btn">📋 複製網址，貼到 Safari 開啟</button>';
+          }
+        } else if (deferredPrompt) {
+          html =
+            '<div class="ig-pill ig-pill-ok">✓ 此裝置支援一鍵直接安裝</div>' +
+            '<button type="button" class="ig-btn-primary" id="ig-prompt-btn">📲 立即安裝 ' + safeTitle + ' App</button>' +
+            (dismissedPromptHint ? '<p class="ig-note">您剛才取消了安裝，隨時可以再點上方按鈕安裝。</p>' : '') +
+            '<div class="ig-chips">' +
+              '<span class="ig-chip">免記網址</span>' +
+              '<span class="ig-chip">全螢幕無網址列</span>' +
+              '<span class="ig-chip">自動同步最新版</span>' +
+            '</div>' +
+            '<div class="ig-tip">💡 建議先安裝並從桌面圖示開啟，再輸入 6 碼授權碼，不需重複綁定。</div>';
+        } else if (isIOSSafari) {
+          var posText = isIPad ? "右上角網址列旁" : "畫面底部工具列";
+          html =
+            '<div class="ig-steps">' +
+              '<div class="ig-step"><span class="ig-step-num">1</span><span class="ig-step-txt">點擊' + posText + '的「分享」按鈕 <span class="ig-ico">' + SHARE_ICON_SVG + '</span></span></div>' +
+              '<div class="ig-step"><span class="ig-step-num">2</span><span class="ig-step-txt">往下滑動選單，點擊「<strong>加入主畫面</strong>」 <span class="ig-ico">' + PLUS_BOX_SVG + '</span></span></div>' +
+              '<div class="ig-step"><span class="ig-step-num">3</span><span class="ig-step-txt">點擊右上角「<strong>新增</strong>」，桌面立刻出現 ' + safeTitle + ' 圖示！</span></div>' +
+            '</div>' +
+            '<div class="ig-tip">💡 加入主畫面後請直接從桌面圖示開啟再完成裝置授權。</div>';
+          if (!isIPad && installOutsideHint) {
+            installOutsideHint.innerHTML = '<div class="ig-bounce-hint" aria-hidden="true"><span>點下方工具列分享按鈕</span><span>↓</span></div>';
+          }
+        } else if (isIOS) {
+          html =
+            '<div class="ig-pill ig-pill-warn">iPhone／iPad 建議使用 Safari 或系統分享加入主畫面</div>' +
+            '<div class="ig-steps">' +
+              '<div class="ig-step"><span class="ig-step-num">1</span><span class="ig-step-txt">點網址列右上角分享圖示 <span class="ig-ico">' + SHARE_ICON_SVG + '</span> → 選擇「<strong>加入主畫面</strong>」→「<strong>新增</strong>」</span></div>' +
+              '<div class="ig-step"><span class="ig-step-num">2</span><span class="ig-step-txt">或複製下方網址，改貼到 <strong>Safari</strong> 開啟並安裝</span></div>' +
+            '</div>' +
+            '<button type="button" class="ig-btn-primary" id="ig-copy-url-btn">📋 複製網址</button>' +
+            '<div class="ig-tip">💡 加入主畫面後請直接從桌面圖示開啟再完成裝置授權。</div>';
+        } else if (isMacSafari) {
+          html =
+            '<div class="ig-steps">' +
+              '<div class="ig-step"><span class="ig-step-num">1</span><span class="ig-step-txt">點擊 Safari 上方選單「<strong>檔案 → 加入 Dock</strong>」（或網址列右上角分享鈕 → 加入 Dock）</span></div>' +
+              '<div class="ig-step"><span class="ig-step-num">2</span><span class="ig-step-txt">按下「<strong>加入</strong>」，即可從 Mac Dock 獨立開啟。</span></div>' +
+            '</div>' +
+            '<div class="ig-tip">💡 加入 Dock 後請從獨立視窗開啟並完成裝置授權。</div>';
+        } else {
+          var manualSteps = isAndroid
+            ? '<div class="ig-step"><span class="ig-step-num">1</span><span class="ig-step-txt">點瀏覽器右上角 <strong>⋮</strong> 選單</span></div>' +
+              '<div class="ig-step"><span class="ig-step-num">2</span><span class="ig-step-txt">選擇「<strong>安裝應用程式</strong>」或「<strong>加到主畫面</strong>」</span></div>'
+            : '<div class="ig-step"><span class="ig-step-num">1</span><span class="ig-step-txt">點網址列右側的「安裝」圖示，或右上角 <strong>⋮</strong> 選單</span></div>' +
+              '<div class="ig-step"><span class="ig-step-num">2</span><span class="ig-step-txt">選擇「<strong>安裝 ' + safeTitle + '</strong>」即可放上桌面</span></div>';
+          html =
+            (dismissedPromptHint ? '<p class="ig-note">您剛才取消了安裝，也可依下方步驟從瀏覽器選單手動安裝。</p>' : '') +
+            '<div class="ig-steps">' + manualSteps + '</div>' +
+            '<div class="ig-tip">若桌面已經安裝過圖示，直接從桌面點擊 ' + safeTitle + ' 開啟即可！</div>';
+        }
+
+        installGuideBody.innerHTML = html;
+
+        var promptBtn = document.getElementById("ig-prompt-btn");
+        if (promptBtn) {
+          promptBtn.addEventListener("click", function () { triggerInstallPrompt(promptBtn); });
+        }
+        var copyBtn = document.getElementById("ig-copy-url-btn");
+        if (copyBtn) {
+          copyBtn.addEventListener("click", function () {
+            copyText(getCleanBaseUrl() + "?install=1", "✓ 已複製網址！請改用外部瀏覽器貼上開啟");
+          });
+        }
+      }
+
+      function showInstallBar() {
+        if (!installBar || isStandalone()) return;
+        if (installBarBtn) {
+          installBarBtn.textContent = deferredPrompt ? "一鍵安裝" : "安裝教學";
+        }
+        installBar.classList.add("show");
+      }
+
+      function hideInstallBar() {
+        if (installBar) installBar.classList.remove("show");
+      }
+
+      function updateInstallBar() {
+        if (isStandalone() || installCompleted) {
+          hideInstallBar();
+          return;
+        }
+        if (installGuide && installGuide.classList.contains("show")) {
+          hideInstallBar();
+          return;
+        }
+        if (!isBarDismissedRecently()) {
+          showInstallBar();
+        }
+      }
+
+      function openInstallGuide() {
+        if (!installGuide || isStandalone()) return;
+        renderInstallGuide();
+        hideInstallBar();
+        installGuide.classList.add("show");
+      }
+
+      function closeInstallGuideToWeb() {
+        try { sessionStorage.setItem(PORTAL_INSTALL_SKIP_KEY, "1"); } catch (err) {}
+        if (installGuide) installGuide.classList.remove("show");
+        if (!isStandalone() && !installCompleted && !isBarDismissedRecently()) {
+          showInstallBar();
+        }
+      }
+
+      if (installBarBtn) {
+        installBarBtn.addEventListener("click", function () {
+          if (deferredPrompt) {
+            triggerInstallPrompt(installBarBtn);
+          } else {
+            openInstallGuide();
+          }
+        });
+      }
+      if (installBarClose) {
+        installBarClose.addEventListener("click", function () {
+          try { localStorage.setItem(PORTAL_INSTALL_DISMISS_KEY, String(Date.now())); } catch (err) {}
+          hideInstallBar();
+        });
+      }
+      if (igSkipBtn) {
+        igSkipBtn.addEventListener("click", closeInstallGuideToWeb);
+      }
+      if (igShareBtn) {
+        igShareBtn.addEventListener("click", function () {
+          copyText(getLineShareUrl(), "✓ 已複製！可直接貼到 LINE 群組");
+        });
+      }
+
+      window.addEventListener("beforeinstallprompt", function (e) {
+        e.preventDefault();
+        deferredPrompt = e;
+        if (isStandalone()) return;
+        if (installGuide && installGuide.classList.contains("show") && !installCompleted && !inAppName) {
+          renderInstallGuide();
+        } else {
+          updateInstallBar();
+        }
+      });
+
+      window.addEventListener("appinstalled", function () {
+        deferredPrompt = null;
+        installCompleted = true;
+        dismissedPromptHint = false;
+        hideInstallBar();
+        if (!isStandalone()) {
+          openInstallGuide();
+        }
+      });
+
+      // Parse URL params & clean ?install=1 / ?openExternalBrowser=1 immediately to keep bookmarks clean
+      var forceInstall = false;
+      var forceWeb = false;
+      try {
+        var params = new URLSearchParams(window.location.search || "");
+        forceInstall = params.get("install") === "1";
+        forceWeb = params.get("web") === "1";
+        if (params.has("install") || params.has("openExternalBrowser")) {
+          params.delete("install");
+          params.delete("openExternalBrowser");
+          var rest = params.toString();
+          var cleanUrl = window.location.pathname + (rest ? "?" + rest : "") + (window.location.hash || "");
+          if (window.history && typeof window.history.replaceState === "function") {
+            window.history.replaceState(null, "", cleanUrl);
+          }
+        }
+      } catch (err) {}
+
+      if (!isStandalone()) {
+        if (forceInstall || (!forceWeb && !hasSavedPortalToken() && !isSessionSkipped())) {
+          openInstallGuide();
+        } else if (!isBarDismissedRecently()) {
+          showInstallBar();
+        }
+      }
+
       setTimeout(hideSplash, 10000);
       frame.src = GAS_URL;
     })();
