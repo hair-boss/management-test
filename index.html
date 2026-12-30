@@ -65,7 +65,12 @@
     .splash.hide { opacity: 0; pointer-events: none; }
     .splash img { width: 84px; height: 84px; border-radius: 18px; box-shadow: 0 8px 28px rgba(0,0,0,0.16); }
     .splash-title { font-size: 16px; font-weight: 700; letter-spacing: 0.14em; color: #181a1f; }
-    .splash-sub { font-size: 12px; color: #525866; }
+    .splash-sub { font-size: 12px; color: #525866; padding: 0 24px; text-align: center; line-height: 1.5; }
+    .splash-retry {
+      margin-top: 4px; padding: 8px 18px; border-radius: 999px;
+      border: 1px solid #e2e5ec; background: #ffffff; color: #181a1f;
+      font-size: 13px; font-weight: 600; cursor: pointer;
+    }
 
     /* Slim non-blocking web top bar */
     .install-bar {
@@ -275,7 +280,8 @@
   <div class="splash" id="splash">
     <img src="./app-icon.png?v=20261229" alt="HAIR BOSS TEST" />
     <div class="splash-title">HAIR BOSS TEST</div>
-    <div class="splash-sub">正在開啟管理系統...</div>
+    <div class="splash-sub" id="splash-sub">正在開啟管理系統...</div>
+    <button type="button" class="splash-retry" id="splash-retry" style="display:none;">重新連線</button>
   </div>
 
   <div class="app-top-guard" aria-hidden="true"></div>
@@ -322,12 +328,40 @@
     (function () {
       var frame = document.getElementById("app-frame");
       var splash = document.getElementById("splash");
+      var splashSub = document.getElementById("splash-sub");
+      var splashRetry = document.getElementById("splash-retry");
+      var splashSlowTimer = null;
+      var splashRetryTimer = null;
       var hidden = false;
+      function clearSplashTimers() {
+        if (splashSlowTimer) { clearTimeout(splashSlowTimer); splashSlowTimer = null; }
+        if (splashRetryTimer) { clearTimeout(splashRetryTimer); splashRetryTimer = null; }
+      }
+      function armSplashTimers() {
+        clearSplashTimers();
+        if (splashSub) splashSub.textContent = "正在開啟管理系統...";
+        if (splashRetry) splashRetry.style.display = "none";
+        splashSlowTimer = setTimeout(function () {
+          if (!hidden && splashSub) splashSub.textContent = "系統更新後首次啟動或雲端喚醒中，請稍候...";
+        }, 6000);
+        splashRetryTimer = setTimeout(function () {
+          if (!hidden && splashSub) splashSub.textContent = "連線等待較久，您可繼續等候或點擊下方重新連線";
+          if (!hidden && splashRetry) splashRetry.style.display = "inline-flex";
+        }, 20000);
+      }
       function hideSplash() {
         if (hidden) return;
         hidden = true;
+        clearSplashTimers();
         splash.classList.add("hide");
         setTimeout(function () { splash.style.display = "none"; }, 320);
+      }
+      if (splashRetry) {
+        splashRetry.addEventListener("click", function () {
+          if (hidden) return;
+          armSplashTimers();
+          frame.src = GAS_URL + (GAS_URL.indexOf("?") >= 0 ? "&" : "?") + "_r=" + Date.now();
+        });
       }
       function preventPinch(e) {
         if (e && e.cancelable) e.preventDefault();
@@ -867,7 +901,7 @@
         }
       }
 
-      setTimeout(hideSplash, 10000);
+      armSplashTimers();
       frame.src = GAS_URL;
     })();
   </script>
